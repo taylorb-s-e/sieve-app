@@ -87,7 +87,7 @@ class Api:
     def analyze(self, path, log_type):
         if log_type not in TYPES:
             return {"error": "Choose Logins (SSH) or Website visits (Apache)."}
-        p = Path(path).expanduser()
+        p = Path(path).expanduser().resolve()
         if not p.is_file():
             return _missing(path)
         try:

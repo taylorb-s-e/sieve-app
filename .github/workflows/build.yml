@@ -1,0 +1,45 @@
+name: Build Sieve
+
+on:
+  push:
+    branches: [main, sieve-app]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: python -m pip install -r requirements.txt
+
+      - name: Test
+        run: python -m unittest discover -s tests -t .
+
+      - name: Build
+        run: pyinstaller build/sieve.spec --noconfirm
+
+      - name: Zip the Mac app
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/Sieve.app dist/Sieve-mac.zip
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: Sieve-mac
+          path: dist/Sieve-mac.zip
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: Sieve-windows
+          path: dist/Sieve.exe

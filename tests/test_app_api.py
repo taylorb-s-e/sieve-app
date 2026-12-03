@@ -112,6 +112,15 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.api.recent()[0]["name"], "auth-sample.txt")
 
 
+class RecentPathTests(unittest.TestCase):
+    def test_relative_and_absolute_path_share_one_recent_entry(self):
+        store = tmpdir() / "r.json"
+        api = Api(recent_store=store)
+        api.analyze(str(Path(WEB).relative_to(Path.cwd())), "apache_combined")
+        api.analyze(WEB, "apache_combined")
+        self.assertEqual([i["path"] for i in recent.load_recent(store)], [str(Path(WEB).resolve())])
+
+
 class RecentTests(unittest.TestCase):
     def test_recent_dedup_and_cap(self):
         store = tmpdir() / "r.json"
