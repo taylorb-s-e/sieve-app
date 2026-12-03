@@ -7,6 +7,20 @@ from .findings import authentication_findings, web_findings
 from .ssh_parser import parse_ssh_line
 from .timestamps import SyslogTimestampResolver
 
+def link_related_findings(findings):
+    """Link findings that cite at least one of the same original log lines."""
+    by_line = {}
+    for finding in findings:
+        for entry in finding["evidence"]:
+            by_line.setdefault(entry["line_number"], set()).add(finding["id"])
+
+    for finding in findings:
+        related = set()
+        for entry in finding["evidence"]:
+            related.update(by_line[entry["line_number"]])
+
+        related.discard(finding["id"])  # Don't link a report to itself.
+        finding["related_findings"] = sorted(related)
 
 def analyze_log(file_path, log_type):
     if log_type not in ("ssh", "apache_combined"):
@@ -56,6 +70,7 @@ def analyze_log(file_path, log_type):
     # Display findings in source order so the report is easy to follow
     # alongside the uploaded file.
     findings.sort(key=lambda f: min(e["line_number"] for e in f["evidence"]))
+    link_related_findings(findings)
 
     return {
         "file_path": str(path),

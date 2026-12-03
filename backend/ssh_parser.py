@@ -17,7 +17,7 @@ SYSLOG_LINE = re.compile(
 # Public-key messages may also include key details after "ssh2:".
 LOGIN_MESSAGE = re.compile(
     r"(?P<action>Accepted|Failed) (?P<method>password|publickey) "
-    r"for (?:invalid user )?(?P<username>\S+) "
+    r"for (?P<invalid_user>invalid user +)?(?P<username>\S+) "
     r"from (?P<source_ip>\S+) port \d+ ssh2(?::? .*)?"
 )
 
@@ -64,6 +64,7 @@ def parse_ssh_line(line: str, line_number: int, resolver: SyslogTimestampResolve
         "timestamp": timestamp,
         "server": record["server"],
         "username": login["username"],
+        "invalid_user": login["invalid_user"] is not None,
         "source_ip": address,
         "outcome": "success" if login["action"] == "Accepted" else "failure",
         "line_number": line_number,

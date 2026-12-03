@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 from urllib.parse import unquote
+from itertools import groupby
 
 
 SENSITIVE_PATHS = {"/.env", "/.git/config"}
@@ -34,7 +35,7 @@ def find_directory_traversal_attempts(events):
 
 def find_repeated_404s(events, threshold=5, minutes=2,
                        slow_threshold=8, slow_minutes=15):
-    """Return evidence groups for fast or sustained distinct-path 404s."""
+    """Return groups of 404s that meet the fast or sustained path threshold."""
     if not (2 <= threshold <= slow_threshold and 0 < minutes <= slow_minutes):
         raise ValueError("Check the fast and sustained detection settings.")
 
@@ -43,36 +44,31 @@ def find_repeated_404s(events, threshold=5, minutes=2,
     recent = {}
     matches = []
 
-    for event in events:
-        if event["status_code"] != 404 or not _request_path(event):
-            continue
+    # analyzer.py already sorts Apache events by timestamp.
+    for now, same_time in groupby(events, key=lambda e: e["timestamp"]):
+        by_ip = {}
+        for event in same_time:
+            if event["status_code"] == 404 and _request_path(event):
+                by_ip.setdefault(event["source_ip"], []).append(event)
 
-        ip = event["source_ip"]
-        now = event["timestamp"]
+        for ip, new_requests in by_ip.items():
+            history = [
+                e for e in recent.get(ip, [])
+                if e["timestamp"] >= now - slow_window
+            ]
 
-        # This IP's history must survive across loop iterations. Requests
-        # older than the slow window can no longer contribute to either rule.
-        history = [
-            e for e in recent.get(ip, [])
-            if e["timestamp"] >= now - slow_window
-        ]
-        history.append(event)
-        recent[ip] = history
+            # Include the entire timestamp before deciding whether to report.
+            history.extend(new_requests)
+            fast = [e for e in history if e["timestamp"] >= now - fast_window]
 
-        # The current event is already in history, so it also appears in fast.
-        fast = [e for e in history if e["timestamp"] >= now - fast_window]
+            if len({_request_path(e) for e in fast}) >= threshold:
+                matches.append(fast)
+            elif len({_request_path(e) for e in history}) >= slow_threshold:
+                matches.append(history)
+            else:
+                recent[ip] = history
+                continue
 
-        # Repeated retries for the same missing file count as one path.
-        # Save the full events because a reviewer needs the original lines.
-        if len({_request_path(e) for e in fast}) >= threshold:
-            matches.append(fast)
-        elif len({_request_path(e) for e in history}) >= slow_threshold:
-            matches.append(history)
-        else:
-            continue
-
-        # Start a fresh count after a match. The saved group's evidence
-        # remains in matches, and a later burst can produce another finding.
-        del recent[ip]
+            recent.pop(ip, None)
 
     return matches

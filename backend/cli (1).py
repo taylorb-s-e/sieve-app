@@ -7,12 +7,21 @@ from backend import analyze_log
 
 
 def backend_analyze(path, log_format):
-    """Translate the CLI's format choice and run the team's backend."""
+    import backend.findings
+    print("Using findings file:", backend.findings.__file__)
+
     backend_formats = {
+        "openssh": "ssh",
         "authentication": "ssh",
+        "apache combined": "apache_combined",
         "web": "apache_combined",
     }
-    return analyze_log(path, backend_formats[log_format])
+
+    choice = log_format.strip().lower()
+    if choice not in backend_formats:
+        raise ValueError("Unknown log format. Choose OpenSSH or Apache Combined.")
+
+    return analyze_log(path, backend_formats[choice])
 
 
 def demo_analyze(path, log_format):
@@ -49,12 +58,7 @@ def main(analyze=backend_analyze):
     skipped_records = 0
 
     while True:
-        if analyze is demo_analyze:
-            print("\nLOG ANALYSIS READER — DEMONSTRATION MODE")
-        elif analyze is backend_analyze:
-            print("\nLOG ANALYSIS READER — LOCAL RULE ANALYSIS")
-        else:
-            print("\nLOG ANALYSIS READER")
+        print("\nWELCOME TO SIEVE")
 
         print(f'File: {path or "Not selected"} | Format: {log_format or "Not selected"}')
         print(
@@ -76,12 +80,19 @@ def main(analyze=backend_analyze):
                 path, findings = candidate, None
 
             elif choice == "2":
-                value = input("1. Authentication\n2. Web access\nChoice: ").strip()
-                if value not in ("1", "2"):
-                    print("Invalid format.")
+                value = input("Log format (OpenSSH or Apache Combined): ").strip().lower()
+                if value == "openssh":
+                    selected = "OpenSSH"
+                elif value == "apache combined":
+                    selected = "Apache Combined"
+                else:
+                    print("Unknown format. Type OpenSSH or Apache Combined.")
                     continue
-                log_format = {"1": "authentication", "2": "web"}[value]
-                findings = None
+
+                if selected != log_format:
+                    log_format = selected
+                    findings = None
+                print(f"Selected format: {value}")
 
             elif choice == "3":
                 if path is None or log_format is None:
