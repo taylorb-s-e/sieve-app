@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sieve</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9d3e2"/><stop offset="1" stop-color="#7f8ba0"/></linearGradient>
+  <radialGradient id="mist"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".55" stop-color="#c3cde0" stop-opacity=".55"/><stop offset="1" stop-color="#6f7c95" stop-opacity=".15"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <symbol id="logo" viewBox="0 0 64 64">
+    <g filter="url(#glow)" fill="none" stroke="url(#sv)" stroke-linecap="round"><path class="wisp w1" d="M27 25c-5-6 3-9-1-16" stroke-width="2"/><path class="wisp w2" d="M34 25c5-7-4-10 2-19" stroke-width="2"/><path class="wisp w3" d="M40 26c3-4-1-6 1-10" stroke-width="1.5" opacity=".7"/></g>
+    <ellipse cx="32" cy="28" rx="21" ry="5" fill="url(#mist)"/>
+    <g fill="none" stroke="url(#sv)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="28" rx="23" ry="6"/><path d="M9 28c1 11 11 15 23 15s22-4 23-15"/><path d="M27 43l-2 8M37 43l2 8"/><path d="M19 54h26"/></g>
+    <path d="M12 33c4 6 12 8 20 8s16-2 20-8" stroke="#8f9bb0" stroke-width="1" stroke-dasharray="1 3" fill="none"/>
+  </symbol>
+</defs></svg>
+
+<div class="app" id="app">
+  <aside class="side">
+    <div class="brand"><svg class="logo" width="32" height="32"><use href="#logo"/></svg><div>Sieve<small>Log analysis</small></div></div>
+    <nav class="nav" id="nav">
+      <div class="navh">Overview</div>
+      <button data-go="start" class="on">New analysis</button>
+      <button data-go="dashboard" disabled>Dashboard</button>
+      <button data-go="findings" disabled>All findings <em id="n-all"></em></button>
+      <div class="navh">Severity</div>
+      <button data-filter="high" disabled><i class="d high"></i>High <em id="n-high"></em></button>
+      <button data-filter="medium" disabled><i class="d medium"></i>Medium <em id="n-medium"></em></button>
+      <button data-filter="low" disabled><i class="d low"></i>Low <em id="n-low"></em></button>
+      <div class="navh">File</div>
+      <button data-action="export" disabled>Export…</button>
+      <div class="navh">Recent</div>
+      <div id="recent" class="recent"><span class="none">Nothing yet</span></div>
+    </nav>
+    <div class="foot" id="foot">No file analyzed yet</div>
+  </aside>
+
+  <main id="main">
+    <!-- ===== START ===== -->
+    <section class="screen on" id="scr-start">
+      <canvas id="motes"></canvas>
+      <div class="stage">
+        <div class="step" id="s1">
+          <div class="tagline">Sieve</div>
+          <h2>Every log holds memories.</h2>
+          <p class="lede">Pick a log file. Sieve surfaces the ones that matter, in plain English.</p>
+          <div class="drop" id="drop" tabindex="0">
+            <svg class="logo big" width="76" height="76"><use href="#logo"/></svg>
+            <b>Drop a log file here</b><span>or</span>
+            <div><button class="btn pri" id="choose">Choose File…</button></div>
+          </div>
+        </div>
+
+        <div class="step hide" id="s2">
+          <h2>What kind of log is this?</h2>
+          <p class="lede" id="s2-lede">We picked the most likely match. Change it if it's wrong.</p>
+          <div class="file"><div class="ico">LOG</div><div><b class="mono" id="f-name"></b><span id="f-meta"></span></div><button class="link" id="f-change">Change…</button></div>
+          <div class="lbl">Log type <span id="guess"></span></div>
+          <div class="types">
+            <button class="type" data-t="ssh"><span class="t">Logins <span class="muted">(SSH)</span><i class="rb"></i></span><span class="p">Who tried to sign in to a server, and whether it worked.</span><code class="mono">Nov 17 10:15:03 web01 sshd[812]: Accepted…</code></button>
+            <button class="type" data-t="apache_combined"><span class="t">Website visits <span class="muted">(Apache)</span><i class="rb"></i></span><span class="p">Every page someone asked a web server for.</span><code class="mono">203.0.113.9 - - [17/Nov/2026:10:15:03 +0000] "GET /…</code></button>
+          </div>
+          <button class="btn pri big" id="go" disabled>Analyze</button>
+        </div>
+
+        <div class="step hide" id="s3">
+          <h2 class="sm" id="s3-title">Reading</h2>
+          <p class="lede" id="s3-lines">Sifting lines</p>
+          <div class="checks" id="checks">
+            <div class="ck" id="c1"><i></i><span>Reading the file</span></div>
+            <div class="ck" id="c2"><i></i><span id="c2t">Checking for password guessing</span></div>
+            <div class="ck" id="c3"><i></i><span id="c3t">Checking for logins after failures</span></div>
+            <div class="ck" id="c4"><i></i><span>Writing your report</span></div>
+          </div>
+          <div class="pool" id="pool">
+            <svg viewBox="0 0 340 190" width="400" height="224" style="overflow:visible">
+              <defs>
+                <radialGradient id="pM" cx=".5" cy=".45"><stop offset="0" stop-color="#f4f7fb" stop-opacity=".95"/><stop offset=".55" stop-color="#b7c2d3" stop-opacity=".75"/><stop offset="1" stop-color="#3f4858"/></radialGradient>
+                <linearGradient id="pS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c9d3e2"/><stop offset="1" stop-color="#6f7a8d"/></linearGradient>
+                <clipPath id="pc"><ellipse cx="170" cy="92" rx="134" ry="60"/></clipPath>
+                <path id="orbit" d="M-96 0a96 96 0 1 0 192 0a96 96 0 1 0 -192 0"/>
+              </defs>
+              <ellipse cx="170" cy="104" rx="166" ry="80" fill="#151516"/>
+              <ellipse cx="170" cy="95" rx="160" ry="76" fill="#232325" stroke="url(#pS)" stroke-width="3"/>
+              <ellipse cx="170" cy="94" rx="148" ry="69" fill="none" stroke="#8f9bb0" stroke-width="1.2" stroke-dasharray="1.5 7" opacity=".75"/>
+              <g clip-path="url(#pc)">
+                <ellipse id="pmist" cx="170" cy="92" rx="134" ry="60" fill="url(#pM)" opacity=".55"/>
+                <g transform="translate(170,92) scale(1,.45)">
+                  <g class="spinA"><path d="M-110 0c20-70 120-80 150-20s-20 90-70 70-40-70 10-60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/></g>
+                  <g class="spinB"><path d="M120 -10c-30 60-110 70-140 30s0-80 50-60" fill="none" stroke="#5f6b80" stroke-width="6" stroke-linecap="round" opacity=".5"/></g>
+                  <g id="mem" class="spinC"></g>
+                </g>
+              </g>
+            </svg>
+            <div class="ripple" id="ripple"></div>
+          </div>
+        </div>
+
+        <div class="step hide result" id="s4">
+          <svg class="strands" width="120" height="70" viewBox="0 0 120 70" fill="none" stroke="#dfe5ee" stroke-linecap="round" filter="url(#glow)"><path d="M48 70c-8-20 10-30 2-60" stroke-width="2"/><path d="M60 70c6-22-8-34 0-64" stroke-width="2.4"/><path d="M72 70c8-18-6-28 2-52" stroke-width="1.8"/></svg>
+          <div class="bignum" id="count">0</div>
+          <h2 class="sm" id="r-title">suspicious findings surfaced</h2>
+          <div class="pills" id="r-pills"></div>
+          <div id="r-actions"></div>
+          <div class="note" id="r-note"></div>
+        </div>
+      </div>
+      <button class="link corner" id="startover" hidden>Start over</button>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="screen" id="scr-dashboard">
+      <div class="scroll">
+        <header class="top"><h1>Dashboard<span class="sub" id="d-ago"></span></h1><button class="btn" data-go="start">New analysis</button><button class="btn pri" data-action="export">Export…</button></header>
+        <div class="tiles" id="tiles"></div>
+        <div class="row2">
+          <div class="card" id="activity">
+            <h4>When suspicious activity happened
+              <span class="r">
+                <span class="stepper" id="stepper"><button id="prev" aria-label="Previous day">‹</button><span id="dayl"></span><button id="next" aria-label="Next day">›</button></span>
+                <span class="segc" id="seg"><span class="thumb"></span><button class="on" data-m="days">Days</button><button data-m="hours">Hours</button></span>
+              </span></h4>
+            <div class="vp" id="vp"><div class="track" id="chart"></div></div>
+            <div class="scrub"><i id="thumbbar"></i></div>
+            <div class="hint" id="hint"></div>
+          </div>
+          <div class="card"><h4>Top sources <span class="r">by evidence lines</span></h4><div id="sources"></div></div>
+        </div>
+        <div class="card mb"><h4>Severity over time <span class="muted" id="hrange"></span>
+          <span class="legend"><span><i class="high"></i>High</span><span><i class="medium"></i>Medium</span><span><i class="low"></i>Low</span><span><i class="none"></i>Nothing found</span></span></h4>
+          <div class="heatwrap" id="heat"></div>
+        </div>
+        <div class="card mb"><h4>Suspicious findings <span class="r">in order they appear in the file</span></h4><div id="d-table"></div></div>
+        <div id="d-skipped"></div>
+      </div>
+    </section>
+
+    <!-- ===== ALL FINDINGS ===== -->
+    <section class="screen" id="scr-findings">
+      <div class="scroll">
+        <header class="top"><h1 id="f-title">All findings</h1><button class="btn pri" data-action="export">Export…</button></header>
+        <div class="card"><div id="f-table"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== REPORT ===== -->
+    <section class="screen" id="scr-report">
+      <div class="ptop">
+        <button class="ib" id="r-close" title="Close (Esc)" aria-label="Close"></button>
+        <span class="pos" id="r-pos"></span>
+        <button class="ib" id="r-up" title="Previous (↑)" aria-label="Previous finding">↑</button>
+        <button class="ib" id="r-down" title="Next (↓)" aria-label="Next finding">↓</button>
+        <button class="btn" id="r-copy">Copy</button><button class="btn pri" data-action="export-one">Export…</button>
+      </div>
+      <div class="scroll"><div class="rbody" id="rbody"></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- export sheet -->
+<div class="sheet-back" id="sheet-back">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+    <h3 id="sheet-h">Export results</h3>
+    <div class="lbl">Format</div>
+    <div class="radios" id="fmt">
+      <button class="on" data-v="txt"><b>Text report</b><span>.txt · easy to read and print</span></button>
+      <button data-v="json"><b>Data</b><span>.json · for other tools</span></button>
+    </div>
+    <div id="scope-wrap"><div class="lbl">Include</div>
+      <div class="radios" id="scope">
+        <button class="on" data-v="all"><b>All findings</b><span id="scope-all"></span></button>
+        <button data-v="one"><b>Only this finding</b><span id="scope-one"></span></button>
+      </div></div>
+    <div class="sheet-actions"><button class="btn" id="sheet-cancel">Cancel</button><button class="btn pri" id="sheet-save">Save…</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

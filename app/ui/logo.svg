@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9d3e2"/><stop offset="1" stop-color="#7f8ba0"/></linearGradient>
+  <radialGradient id="mist"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".55" stop-color="#c3cde0" stop-opacity=".55"/><stop offset="1" stop-color="#6f7c95" stop-opacity=".15"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g filter="url(#glow)" fill="none" stroke="url(#sv)" stroke-linecap="round"><path class="wisp w1" d="M27 25c-5-6 3-9-1-16" stroke-width="2"/><path class="wisp w2" d="M34 25c5-7-4-10 2-19" stroke-width="2"/><path class="wisp w3" d="M40 26c3-4-1-6 1-10" stroke-width="1.5" opacity=".7"/></g>
+    <ellipse cx="32" cy="28" rx="21" ry="5" fill="url(#mist)"/>
+    <g fill="none" stroke="url(#sv)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="28" rx="23" ry="6"/><path d="M9 28c1 11 11 15 23 15s22-4 23-15"/><path d="M27 43l-2 8M37 43l2 8"/><path d="M19 54h26"/></g>
+    <path d="M12 33c4 6 12 8 20 8s16-2 20-8" stroke="#8f9bb0" stroke-width="1" stroke-dasharray="1 3" fill="none"/>
+  </svg>
