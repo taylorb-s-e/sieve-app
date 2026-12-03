@@ -93,6 +93,16 @@ class ApiTests(unittest.TestCase):
         json.loads(dest.read_text())
         self.assertTrue(self.api.default_export_name("txt")["name"].startswith("auth-sample-findings-"))
 
+    def test_api_export_writes_file(self):
+        self.api.analyze(AUTH, "ssh")
+        dest = tmpdir() / "one.txt"
+        self.assertEqual(self.api.export("txt", "SSH-SUCCESS-40", str(dest))["path"], str(dest))
+        text = dest.read_text()
+        self.assertIn("What happened", text)
+        self.assertIn("#5  [HIGH]", text)
+        self.assertNotIn("#1  [", text)
+        self.assertNotIn("Skipped lines", text)
+
     def test_export_error_is_plain(self):
         self.api.analyze(AUTH, "ssh")
         self.assertIn("error", self.api.export("txt", None, str(tmpdir() / "no" / "x.txt")))
