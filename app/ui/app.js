@@ -503,6 +503,7 @@ function withGlossary(text, used) {
 function openReport(i, list) {
   state.list = list && list.length ? list : findings().map((_, k) => k);
   state.pos = Math.max(0, state.list.indexOf(i));
+  state.from = state.screen === "findings" ? "findings" : "dashboard";
   go("report");
   renderReport("surface");
 }
@@ -549,6 +550,12 @@ async function renderEvidence(f) {
   const nums = [...marked].sort((x, y) => x - y), lo = nums[0], hi = nums[nums.length - 1];
   let lines = null;
   if (hi - lo <= 400) { const r = await call("read_lines", lo, hi); if (r.lines) lines = r.lines; }
+  else {
+    // Long span: evidence lines plus one line of context either side.
+    const want = new Set(); nums.forEach((n) => { want.add(n - 1); want.add(n); want.add(n + 1); });
+    const r = await call("read_lines", lo - 1, hi + 1);
+    if (r.lines) lines = r.lines.filter((l) => want.has(l.n));
+  }
   if (!lines) lines = f.evidence.map((e) => ({ n: e.line_number, text: e.text }));
   const row = (l) => `<div class="${marked.has(l.n) ? "hl" : ""}"><span class="ln">${l.n}</span>${esc(l.text)}</div>`;
   let html = "", gap = [];
@@ -572,7 +579,7 @@ $("r-up").onclick = () => step(-1);
 $("r-down").onclick = () => step(1);
 $("r-close").onclick = closeReport;
 $("r-close").innerHTML = ICON.close;
-function closeReport() { go(state.filter !== "all" && state.list.length !== findings().length ? "findings" : "dashboard", { filter: state.filter }); }
+function closeReport() { go(state.from || "dashboard", { filter: state.filter }); }
 $("r-copy").onclick = async () => {
   const id = findings()[state.list[state.pos]].id;
   const r = await call("report_text", id);
