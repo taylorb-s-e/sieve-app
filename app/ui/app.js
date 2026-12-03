@@ -240,7 +240,8 @@ function showResult(p, path, type) {
   if (!fs.length) pills.innerHTML = `<span class="pill" style="background:rgba(48,209,88,.15);color:#30d158">All clear</span>`;
   button(fs.length ? "Open dashboard" : "Open summary", "pri big", () => go("dashboard"));
   const read = p.file.line_count - p.result.skipped_records;
-  note.textContent = p.result.skipped_records
+  note.textContent = !p.file.line_count ? "This file is empty."
+    : p.result.skipped_records
     ? `${plural(p.result.skipped_records, "line")} couldn't be read and ${p.result.skipped_records === 1 ? "was" : "were"} skipped. You'll find them at the bottom of the dashboard.`
     : `All ${read.toLocaleString()} lines were read.`;
 
