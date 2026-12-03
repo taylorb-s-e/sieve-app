@@ -48,3 +48,6 @@ Thumbs.db
 *.mov
 *.wmv
 
+
+# Brainstorm mockups (local only)
+.superpowers/
