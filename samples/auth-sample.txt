@@ -1,0 +1,65 @@
+Nov 14 00:05:00 web01 CRON[1007]: (root) CMD (run-parts /etc/cron.daily)
+Nov 14 08:30:00 web01 sshd[1014]: Accepted publickey for maria from 192.0.2.50 port 40001 ssh2
+Nov 14 08:30:02 web01 sshd[1021]: pam_unix(sshd:session): session opened for user maria
+Nov 14 09:12:05 web01 sshd[1203]: Failed password for bob from 192.0.2.61 port 40028 ssh2
+Nov 14 09:12:20 web01 sshd[1210]: Failed password for bob from 192.0.2.61 port 40029 ssh2
+web01 kernel: [ 0.000000] Booting Linux on physical CPU 0x0
+Nov 14 09:12:41 web01 sshd[1217]: Accepted password for bob from 192.0.2.61 port 40030 ssh2
+Nov 14 17:45:00 web01 sshd[1028]: Connection closed by 192.0.2.50 port 51515
+Nov 15 00:05:00 web01 CRON[1035]: (root) CMD (run-parts /etc/cron.daily)
+Nov 15 02:12:08 web01 sshd[1224]: Failed password for root from 198.51.100.7 port 40031 ssh2
+Nov 15 02:12:45 web01 sshd[1231]: Failed password for invalid user admin from 198.51.100.7 port 40032 ssh2
+Nov 15 02:13:22 web01 sshd[1238]: Failed password for invalid user test from 198.51.100.7 port 40033 ssh2
+Nov 15 02:13:59 web01 sshd[1245]: Failed password for invalid user oracle from 198.51.100.7 port 40034 ssh2
+Nov 15 02:14:36 web01 sshd[1252]: Failed password for invalid user guest from 198.51.100.7 port 40035 ssh2
+Nov 15 02:15:13 web01 sshd[1259]: Failed password for invalid user ubuntu from 198.51.100.7 port 40036 ssh2
+Nov 15 08:30:00 web01 sshd[1042]: Accepted publickey for maria from 192.0.2.50 port 40005 ssh2
+Nov 15 08:30:02 web01 sshd[1049]: pam_unix(sshd:session): session opened for user maria
+Nov 15 17:45:00 web01 sshd[1056]: Connection closed by 192.0.2.50 port 51515
+Nov 16 00:05:00 web01 CRON[1063]: (root) CMD (run-parts /etc/cron.daily)
+Nov 16 08:30:00 web01 sshd[1070]: Accepted publickey for maria from 192.0.2.50 port 40009 ssh2
+Nov 16 08:30:02 web01 sshd[1077]: pam_unix(sshd:session): session opened for user maria
+Nov 16 17:45:00 web01 sshd[1084]: Connection closed by 192.0.2.50 port 51515
+Nov 17 00:05:00 web01 CRON[1091]: (root) CMD (run-parts /etc/cron.daily)
+Nov 17 08:30:00 web01 sshd[1098]: Accepted publickey for maria from 192.0.2.50 port 40013 ssh2
+Nov 17 08:30:02 web01 sshd[1105]: pam_unix(sshd:session): session opened for user maria
+Nov 17 10:10:00 web01 sshd[1266]: Failed password for alice from 203.0.113.42 port 40037 ssh2
+Nov 17 10:10:24 web01 sshd[1273]: Failed password for alice from 203.0.113.42 port 40038 ssh2
+Nov 17 10:10:48 web01 sshd[1280]: Failed password for alice from 203.0.113.42 port 40039 ssh2
+Nov 17 10:11:12 web01 sshd[1287]: Failed password for alice from 203.0.113.42 port 40040 ssh2
+Nov 17 10:11:36 web01 sshd[1294]: Failed password for alice from 203.0.113.42 port 40041 ssh2
+### log rotated ###
+Nov 17 10:12:00 web01 sshd[1301]: Failed password for alice from 203.0.113.42 port 40042 ssh2
+Nov 17 10:12:24 web01 sshd[1308]: Failed password for alice from 203.0.113.42 port 40043 ssh2
+Nov 17 10:12:48 web01 sshd[1315]: Failed password for alice from 203.0.113.42 port 40044 ssh2
+Nov 17 10:13:12 web01 sshd[1322]: Failed password for alice from 203.0.113.42 port 40045 ssh2
+Nov 17 10:13:36 web01 sshd[1329]: Failed password for alice from 203.0.113.42 port 40046 ssh2
+Nov 17 10:14:00 web01 sshd[1336]: Failed password for alice from 203.0.113.42 port 40047 ssh2
+Nov 17 10:14:24 web01 sshd[1343]: Failed password for alice from 203.0.113.42 port 40048 ssh2
+Nov 17 10:14:59 web01 systemd[1350]: Started Session 44 of user bob.
+Nov 17 10:15:03 web01 sshd[1357]: Accepted password for alice from 203.0.113.42 port 40050 ssh2
+Nov 17 17:45:00 web01 sshd[1112]: Connection closed by 192.0.2.50 port 51515
+Nov 18 00:05:00 web01 CRON[1119]: (root) CMD (run-parts /etc/cron.daily)
+Nov 18 08:30:00 web01 sshd[1126]: Accepted publickey for maria from 192.0.2.50 port 40017 ssh2
+Nov 18 08:30:02 web01 sshd[1133]: pam_unix(sshd:session): session opened for user maria
+Nov 18 17:45:00 web01 sshd[1140]: Connection closed by 192.0.2.50 port 51515
+Nov 18 21:03:00 web01 sshd[1364]: Failed password for sam from 192.0.2.88 port 40051 ssh2
+Nov 18 21:03:50 web01 sshd[1371]: Failed password for jordan from 192.0.2.88 port 40052 ssh2
+Nov 18 21:04:40 web01 sshd[1378]: Failed password for casey from 192.0.2.88 port 40053 ssh2
+Nov 18 21:05:30 web01 sshd[1385]: Failed password for riley from 192.0.2.88 port 40054 ssh2
+Nov 19 00:05:00 web01 CRON[1147]: (root) CMD (run-parts /etc/cron.daily)
+Nov 19 08:30:00 web01 sshd[1154]: Accepted publickey for maria from 192.0.2.50 port 40021 ssh2
+Nov 19 08:30:02 web01 sshd[1161]: pam_unix(sshd:session): session opened for user maria
+Nov 19 14:40:01 web01 sshd[1392]: Failed publickey for deploy from 192.0.2.15 port 40055 ssh2
+Nov 19 14:40:41 web01 sshd[1399]: Failed publickey for deploy from 192.0.2.15 port 40056 ssh2
+Nov 19 14:41:21 web01 sshd[1406]: Failed publickey for deploy from 192.0.2.15 port 40057 ssh2
+Nov 19 14:42:01 web01 sshd[1413]: Failed publickey for deploy from 192.0.2.15 port 40058 ssh2
+Nov 19 14:42:41 web01 sshd[1420]: Failed publickey for deploy from 192.0.2.15 port 40059 ssh2
+Nov 19 14:43:21 web01 sshd[1427]: Failed publickey for deploy from 192.0.2.15 port 40060 ssh2
+Nov 19 14:44:01 web01 sshd[1434]: Failed publickey for deploy from 192.0.2.15 port 40061 ssh2
+Nov 19 17:45:00 web01 sshd[1168]: Connection closed by 192.0.2.50 port 51515
+Nov 18 garbled-entry-without-time
+Nov 20 00:05:00 web01 CRON[1175]: (root) CMD (run-parts /etc/cron.daily)
+Nov 20 08:30:00 web01 sshd[1182]: Accepted publickey for maria from 192.0.2.50 port 40025 ssh2
+Nov 20 08:30:02 web01 sshd[1189]: pam_unix(sshd:session): session opened for user maria
+Nov 20 17:45:00 web01 sshd[1196]: Connection closed by 192.0.2.50 port 51515
