@@ -1,45 +1,88 @@
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
+# Sieve
 
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
+Sieve reads a server log and surfaces the suspicious parts in plain English.
+Pick a log file, and Sieve shows a numbered list of findings with a severity,
+a full report for each one, and the exact log lines behind it. Export the
+results as a text report or JSON.
 
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
+![Sieve dashboard](docs/screenshot.png)
 
----
+It understands two kinds of logs:
 
-## Edit a file
+| Log type | What Sieve looks for |
+|---|---|
+| **Logins (SSH)** | Repeated failed logins, many usernames tried from one address, a login that succeeds after many failures |
+| **Website visits (Apache)** | Requests for sensitive files (`/.env`, `/.git/config`), directory traversal (`../`), bursts of 404s |
 
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
+The analysis engine lives in `backend/`. The desktop app in `app/` wraps it:
+Python with [pywebview](https://pywebview.flowrl.com/) for the window, plus
+plain HTML/CSS/JS for the interface.
 
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
+## Run from source
 
----
+Needs Python 3.13.
 
-## Create a file
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m app.main
+```
 
-Next, you’ll add a new file to this repository.
+On Windows use `.venv\Scripts\` in place of `.venv/bin/`.
 
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
+Sample logs to try are in `samples/`.
 
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
+## Run the tests
 
----
+```bash
+python -m unittest discover -s tests -t .
+```
 
-## Clone a repository
+## Get the builds
 
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
+GitHub Actions builds both apps on every push to `main` or `sieve-app`
+(`.github/workflows/build.yml`). Open the latest run under **Actions** and
+download:
 
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
+- **Sieve-mac**: a zip holding `Sieve.app` (Apple Silicon)
+- **Sieve-windows**: `Sieve.exe`
 
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+To build locally on the machine you're on:
+
+```bash
+.venv/bin/pyinstaller build/sieve.spec --noconfirm
+```
+
+The output goes to `dist/`.
+
+## First launch
+
+The apps aren't signed, so each OS asks once:
+
+- **Mac:** right-click `Sieve.app` → **Open** → **Open**.
+- **Windows:** if SmartScreen appears, click **More info** → **Run anyway**.
+
+## Windows look-check list
+
+Sieve should look the same on Windows as on Mac, apart from the window
+buttons. On a Windows machine, check:
+
+- [ ] Text is in **Inter** (rounded "a", "g"), and log lines are in **JetBrains Mono**
+- [ ] Colors match the Mac build: graphite background, blue accent, red/orange/cyan severities
+- [ ] The **title bar is dark**, not white
+- [ ] No grey scrollbars appear anywhere
+- [ ] The activity chart scrolls with the mouse wheel and by click-and-drag
+- [ ] The analyzing animation (steps flying into the basin) is smooth
+- [ ] Export saves a `.txt` and a `.json`, and **Show in Explorer** opens the folder
+
+## Development
+
+`python -m app.devserver` serves the interface at http://localhost:8765 using
+the real backend, so you can work on it in a browser. Add
+`?sample=samples/access-sample.txt` to the URL to pick which sample
+**Choose File…** loads.
+
+## Credits
+
+Fonts: Inter and JetBrains Mono, both under the SIL Open Font License
+(`app/ui/fonts/`).

@@ -483,21 +483,26 @@ const GLOSSARY = [
   ["404", /\b404s?\b/, "The web server's way of saying \"that page doesn't exist\". Lots of them in a row can mean someone is guessing addresses."],
   [".env", /\/\.env\b/, "A settings file that often holds passwords and secret keys. It should never be visible on a website."],
   [".git/config", /\/\.git\/config\b/, "A file from the website's source-code history. If it's public, attackers can learn how the site is built."],
-  ["..", /'\.\.'|parent-directory/, "\"..\" means \"go up one folder\". Attackers use it to try to escape the website's folder and read other files on the server."],
+  ["..", /'\.\.'/, "\"..\" means \"go up one folder\". Attackers use it to try to escape the website's folder and read other files on the server."],
+  ["sensitive file", /\bsensitive files?\b/i, "A file that should never be public, because it can hold passwords, keys, or details about how the site is built."],
+  ["directory traversal", /\bdirectory traversal\b|\bparent-directory step\b/i, "A trick where someone adds \"../\" to a web address to climb out of the website's folder and read other files on the server."],
   ["credentials", /\bcredentials\b/i, "The username and password (or key) used to sign in."],
   ["configuration", /\bprivate configuration\b/i, "Settings files that can include passwords, keys, and other secrets."],
 ];
 function withGlossary(text, used) {
+  // Mark terms with placeholders first so a later term can't match inside
+  // an earlier term's definition.
   let html = esc(text);
+  const spans = [];
   for (const [key, re, def] of GLOSSARY) {
     if (used.has(key)) continue;
     const m = html.match(new RegExp(re.source.replace(/'/g, "&#39;"), re.flags));
-    if (!m) continue;
+    if (!m || /\u0000/.test(m[0])) continue;
     used.add(key);
-    const at = m.index;
-    html = html.slice(0, at) + `<span class="term">${m[0]}<span class="def">${esc(def)}</span></span>` + html.slice(at + m[0].length);
+    spans.push(`<span class="term">${m[0]}<span class="def">${esc(def)}</span></span>`);
+    html = html.slice(0, m.index) + `\u0000${spans.length - 1}\u0000` + html.slice(m.index + m[0].length);
   }
-  return html;
+  return html.replace(/\u0000(\d+)\u0000/g, (_, i) => spans[+i]);
 }
 
 function openReport(i, list) {
@@ -521,7 +526,6 @@ async function renderReport(effect) {
     who = pages.slice(0, 2).join(", ") + (pages.length > 2 ? ` +${pages.length - 2}` : "") || "—";
   }
   const sevColor = { high: ["var(--high)", "var(--high-bg)"], medium: ["var(--med)", "var(--med-bg)"], low: ["var(--low)", "var(--low-bg)"] }[f.severity];
-  const used = new Set();
   const when = a.toDateString() === b.toDateString() ? `${fmtWhen(f.first_seen)} – ${b.toTimeString().slice(0, 5)}` : `${fmtWhen(f.first_seen)} – ${fmtWhen(f.last_seen)}`;
   body.innerHTML = `
     <span class="tag" style="color:${sevColor[0]};background:${sevColor[1]}"><i class="dot" style="background:${sevColor[0]}"></i>${SEV_NAME[f.severity]} severity</span>
@@ -533,9 +537,9 @@ async function renderReport(effect) {
       <div class="fact"><span>Log lines</span><b>${f.evidence.length}</b></div>
     </div>
     <div class="grp">
-      <div>${ICON.info}<div><b>What happened</b>${withGlossary(f.explanation, used)}</div></div>
-      <div>${ICON.warn}<div><b>Why it matters</b>${withGlossary(f.why_it_matters, used)}</div></div>
-      <div>${ICON.next}<div><b>What to do next</b>${withGlossary(f.suggested_next_step, used)}</div></div>
+      <div>${ICON.info}<div><b>What happened</b>${withGlossary(f.explanation, new Set())}</div></div>
+      <div>${ICON.warn}<div><b>Why it matters</b>${withGlossary(f.why_it_matters, new Set())}</div></div>
+      <div>${ICON.next}<div><b>What to do next</b>${withGlossary(f.suggested_next_step, new Set())}</div></div>
     </div>
     <div class="evh">Evidence from the log<span>highlighted lines are part of this finding</span></div>
     <div class="ev mono" id="ev"></div>
