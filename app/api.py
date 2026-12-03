@@ -98,8 +98,12 @@ class Api:
         except OSError as exc:
             return {"error": f"Sieve couldn't read that file ({exc.strerror or exc})."}
 
-        self._last, self._last_path = result, p
-        recent_store.add_recent(str(p), log_type, self._recent_store)
+        all_failed = line_count > 0 and result["skipped_records"] == line_count
+        if not all_failed:
+            # A failed run (wrong log type) must not replace what the UI is
+            # still showing, or reports and exports would mix two files.
+            self._last, self._last_path = result, p
+            recent_store.add_recent(str(p), log_type, self._recent_store)
         return {
             "result": result,
             "file": {"name": p.name, "folder": str(p.parent),
@@ -107,7 +111,7 @@ class Api:
             "timeline": build_timeline(result, stamps),
             "top_sources": _top_sources(result),
             "stats": _stats(result),
-            "all_failed": line_count > 0 and result["skipped_records"] == line_count,
+            "all_failed": all_failed,
         }
 
     def report_text(self, finding_id):

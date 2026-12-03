@@ -158,7 +158,8 @@ main{position:relative;overflow:hidden;min-width:0}
 .card{background:var(--card);border-radius:14px;padding:16px 18px;border:1px solid rgba(255,255,255,.04);min-width:0}
 .card.mb{margin-bottom:14px}
 .card h4{font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:8px;margin-bottom:10px;white-space:nowrap}
-.card h4 .r{margin-left:auto;color:var(--text4);font-weight:400;display:flex;align-items:center}
+.card h4 .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.card h4 .r{flex-shrink:0;margin-left:auto;color:var(--text4);font-weight:400;display:flex;align-items:center}
 .kpi b{font-size:30px;font-weight:600;letter-spacing:-.03em;display:block;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi b small{font-size:16px;color:var(--text4);font-weight:500}
 .chg{display:inline-block;max-width:100%;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.07);color:var(--text2)}
@@ -174,8 +175,8 @@ main{position:relative;overflow:hidden;min-width:0}
 .segc button{padding:4px 14px;border-radius:6px;position:relative;z-index:1;color:var(--text2);transition:color .25s}
 .segc button.on{color:#fff}
 .segc .thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;background:#636366;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .35s var(--ease),width .35s var(--ease)}
-.stepper{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);opacity:0;pointer-events:none;transition:opacity .3s}
-.stepper.on{opacity:1;pointer-events:auto}
+.stepper{max-width:0;overflow:hidden;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);opacity:0;pointer-events:none;transition:opacity .3s}
+.stepper.on{max-width:200px;opacity:1;pointer-events:auto}
 .stepper button{width:22px;height:22px;border-radius:6px;text-align:center;color:var(--text2)}
 .stepper button:hover{background:rgba(255,255,255,.08)}
 .stepper span{min-width:62px;text-align:center}

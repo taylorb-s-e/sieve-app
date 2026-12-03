@@ -107,6 +107,13 @@ class ApiTests(unittest.TestCase):
         self.api.analyze(AUTH, "ssh")
         self.assertIn("error", self.api.export("txt", None, str(tmpdir() / "no" / "x.txt")))
 
+    def test_failed_analysis_keeps_previous_result(self):
+        self.api.analyze(AUTH, "ssh")
+        self.assertTrue(self.api.analyze(WEB, "ssh")["all_failed"])
+        self.assertIn("auth-sample.txt", self.api.report_text(None)["text"])
+        self.assertTrue(any("sshd" in l["text"] for l in self.api.read_lines(1, 40)["lines"]))
+        self.assertEqual([i["path"] for i in self.api.recent()], [str(Path(AUTH).resolve())])
+
     def test_analyze_adds_recent(self):
         self.api.analyze(AUTH, "ssh")
         self.assertEqual(self.api.recent()[0]["name"], "auth-sample.txt")

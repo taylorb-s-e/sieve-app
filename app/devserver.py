@@ -47,6 +47,18 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+    def do_GET(self):
+        if self.path.split("?")[0] in ("/", "/index.html"):
+            html = (UI / "index.html").read_text(encoding="utf-8")
+            data = html.replace("<head>", "<head><script>window.SIEVE_DEV = true</script>", 1).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        super().do_GET()
+
     def do_POST(self):
         if not self.path.startswith("/api/"):
             self.send_error(404)

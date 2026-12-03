@@ -43,11 +43,27 @@ def _on_drop(window, event):
         window.evaluate_js(f"window.sieveDrop({json.dumps(files[0]['pywebviewFullPath'])})")
 
 
+MIN_SIZE = (960, 600)
+
+
+def _start_size():
+    """1280x820, shrunk to fit small screens (e.g. 1366x768 laptops)."""
+    w, h = 1280, 820
+    try:
+        screen = webview.screens[0]
+        w = min(w, max(MIN_SIZE[0], screen.width - 40))
+        h = min(h, max(MIN_SIZE[1], screen.height - 90))
+    except Exception:
+        pass
+    return w, h
+
+
 def main():
     api = Api()
+    width, height = _start_size()
     window = webview.create_window(
         "Sieve", url=str(ui_dir() / "index.html"), js_api=api,
-        width=1280, height=820, min_size=(1100, 720), background_color=BG,
+        width=width, height=height, min_size=MIN_SIZE, background_color=BG,
     )
     api._window = window
 

@@ -19,11 +19,14 @@ const ICON = {
 };
 
 /* ------------------------------------------------------------------ bridge */
-let devMode = false;
+// The dev server injects window.SIEVE_DEV. In the app, wait for pywebview's
+// ready event however long WebView2/WKWebView takes: never guess by timer.
+const devMode = !!window.SIEVE_DEV;
 const apiReady = new Promise((resolve) => {
-  if (window.pywebview && window.pywebview.api) return resolve();
+  if (devMode) return resolve();
+  const ready = () => window.pywebview && window.pywebview.api && typeof window.pywebview.api.analyze === "function";
+  if (ready()) return resolve();
   window.addEventListener("pywebviewready", () => resolve());
-  setTimeout(() => { if (!(window.pywebview && window.pywebview.api)) { devMode = true; resolve(); } }, 700);
 });
 
 async function call(method, ...args) {
