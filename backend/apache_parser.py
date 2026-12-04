@@ -20,7 +20,7 @@ COMBINED_LINE = re.compile(
 
 def parse_apache_line(line: str, line_number: int):
     original_text = line.rstrip("\r\n")
-    record = COMBINED_LINE.fullmatch(original_text)
+    record = COMBINED_LINE.fullmatch(original_text.rstrip(" \t"))
     if record is None:
         raise ValueError(f"Line {line_number}: expected Apache Combined format.")
 

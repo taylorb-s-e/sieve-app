@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 
+
 def _window(threshold, minutes):
     if threshold < 2 or minutes <= 0:
         raise ValueError("Use a threshold of at least 2 and a positive time window.")
