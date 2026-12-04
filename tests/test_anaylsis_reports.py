@@ -77,7 +77,7 @@ class AnalysisReportTests(unittest.TestCase):
         self.assertEqual(result["skipped_records"], 0)
 
     def test_login_success_high_priority_boundary(self):
-        for count, expected in [(2, "low"), (9, "low"), (10, "high")]:
+        for count, expected in [(2, "low"), (4, "low"), (5, "medium"), (9, "medium"), (10, "high")]:
             with self.subTest(failures=count):
                 lines = [ssh(0, "alice", "Failed") for _ in range(count)]
                 lines.append(ssh(1, "alice", "Accepted"))
